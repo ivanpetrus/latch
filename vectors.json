@@ -1,0 +1,63 @@
+{
+  "about": "Answers monkeyc/, js/ and python/ must all give. The key is the SHA-256 of the text in keySource: a test key, not a real one.",
+  "keySource": "latch test key, not a real one",
+  "key": "a1235d85b6c5ea7611b15fecc01d8b736948928bf9e2c5b868dc0e41f9774ed3",
+  "codes": [
+    [
+      "T0EF-9PBP",
+      "CZ8XR-YZRC5"
+    ],
+    [
+      "K7Q2-M9XD",
+      "76FC3-ZG15W"
+    ],
+    [
+      "0000-0000",
+      "KDTEE-760YD"
+    ],
+    [
+      "ZZZZ-ZZZZ",
+      "Y3Q25-MG0PN"
+    ],
+    [
+      "AB12-CD34",
+      "800D2-S597T"
+    ],
+    [
+      "9X3H-QM7R",
+      "G9YKR-Z2E8J"
+    ]
+  ],
+  "spellings": [
+    [
+      "t0ef9pbp",
+      "T0EF-9PBP"
+    ],
+    [
+      " TOEF 9PBP ",
+      "T0EF-9PBP"
+    ],
+    [
+      "oooo-oooo",
+      "0000-0000"
+    ],
+    [
+      "k7q2_m9xd",
+      "K7Q2-M9XD"
+    ]
+  ],
+  "deviceIds": [
+    [
+      "unknown",
+      "P8X6-N11S"
+    ],
+    [
+      "0123456789abcdef0123456789abcdef01234567",
+      "VTW7-ZAYH"
+    ],
+    [
+      "a1b2c3d4-e5f6-4711-8000-123456789abc",
+      "5VJX-TGF3"
+    ]
+  ]
+}
