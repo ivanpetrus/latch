@@ -71,3 +71,22 @@ step is a new function, not a change to an old one.
 2. `npm test` (JavaScript, Python, and the vectors in `LatchTests.mc`), then
    the Monkey C tests in an app.
 3. Tag a new version and move the apps to it.
+
+## QR code (`LatchQr`)
+
+A watch can show its unlock link as a QR code, so a phone camera opens the
+buy page with the device ID already filled in. `monkeyc/LatchQr.mc` makes the
+code on the watch (byte mode, level L, versions 1 to 4, mask 0) and draws a
+ready unlock screen; `monkeyc/LatchQrView.mc` is the same screen as a view
+for a settings menu. `python/latch_qr.py` is the same encoder, and
+`python/test_latch_qr.py` checks it against the `qrcode` package and a
+decoder (`pip install qrcode pillow zxing-cpp`); `LatchQrTests.mc` checks
+the Monkey C one against it.
+
+```
+var qr = LatchQr.matrix("https://watch.ivora.life/face?id=" + Latch.normalize(Latch.deviceId()));
+LatchQr.drawUnlock(dc, qr, LatchQr.timeText(), "TRIAL ENDED · $2.99", id, "Scan with your phone", 0xE8A23A);
+WatchUi.pushView(new LatchQrView(url, id, title, note, accent), new WatchUi.BehaviorDelegate(), WatchUi.SLIDE_LEFT);
+```
+
+On AMOLED always-on pass `null` for the code: a white square would burn in.
