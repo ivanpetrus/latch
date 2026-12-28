@@ -85,8 +85,12 @@ the Monkey C one against it.
 
 ```
 var qr = LatchQr.matrix("https://watch.ivora.life/face?id=" + Latch.normalize(Latch.deviceId()));
-LatchQr.drawUnlock(dc, qr, LatchQr.timeText(), "TRIAL ENDED · $2.99", id, "Scan with your phone", 0xE8A23A);
-WatchUi.pushView(new LatchQrView(url, id, title, note, accent), new WatchUi.BehaviorDelegate(), WatchUi.SLIDE_LEFT);
+LatchQr.drawUnlock(dc, qr, LatchQr.timeText(), id, "$2.99");
+LatchQr.drawDimmed(dc, LatchQr.timeText(), "TRIAL ENDED");   // always-on on AMOLED
+WatchUi.pushView(new LatchQrView(url, id, "$2.99"), new WatchUi.BehaviorDelegate(), WatchUi.SLIDE_LEFT);
 ```
 
-On AMOLED always-on pass `null` for the code: a white square would burn in.
+The unlock screen is for round watches: all of it is white and serves as the
+quiet zone, so the code is as large as fits (290 px on a 454 px screen), with
+the time above it and the ID and the price below. In always-on on AMOLED draw
+`drawDimmed` instead: white would burn in.

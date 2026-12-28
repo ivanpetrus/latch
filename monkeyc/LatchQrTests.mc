@@ -32,3 +32,14 @@ function testLatchQr(logger as Test.Logger) as Boolean {
     }
     return true;
 }
+
+(:test)
+function testLatchQrFillsTheScreen(logger as Test.Logger) as Boolean {
+    // A round screen's width and the module of a 29-module code (a face's
+    // unlock link) on it.
+    var cases = [[260, 5], [390, 8], [416, 9], [454, 10], [466, 10]];
+    for (var i = 0; i < cases.size(); i++) {
+        Test.assertEqual(LatchQr.unitFor(cases[i][0], 29), cases[i][1]);
+    }
+    return true;
+}

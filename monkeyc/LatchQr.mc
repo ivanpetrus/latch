@@ -11,8 +11,9 @@ import Toybox.System;
 //! An app shows its unlock link with the watch ID in it, so a phone camera
 //! opens the checkout with the ID already filled in:
 //!   var qr = LatchQr.matrix("https://watch.ivora.life/face?id=" + id);
-//!   LatchQr.drawUnlock(dc, qr, "18:45", "TRIAL ENDED", id, "$2.99 · Scan", accent);
-//! or, from a settings menu, push a LatchQrView.
+//!   LatchQr.drawUnlock(dc, qr, LatchQr.timeText(), id, "$2.99");
+//! in always-on on AMOLED, LatchQr.drawDimmed; from a settings menu, push a
+//! LatchQrView.
 module LatchQr {
     // Per version 1..4 at level L: data and error-correction codewords.
     const DATA = [19, 34, 55, 80] as Array<Number>;
@@ -124,77 +125,63 @@ module LatchQr {
         return size;
     }
 
-    //! The unlock screen, the same on every face: on black, the time small
-    //! at the top (or none), the title in the accent colour, the code as
-    //! large as fits the middle of a round screen, the watch ID under it and
-    //! a note under that. With no code (always-on on AMOLED, where a white
-    //! square would burn in): only the time and the title, dimmed.
-    function drawUnlock(dc as Graphics.Dc, m as ByteArray?, time as String?, title as String, id as String,
-            note as String, accent as Number) as Void {
+    //! The unlock screen of a round watch: all of it is white and serves as
+    //! the quiet zone, so the code is as large as the screen allows. The time
+    //! is above the code, the watch ID and the price below.
+    //! Not for always-on on AMOLED, white would burn in: see drawDimmed.
+    function drawUnlock(dc as Graphics.Dc, m as ByteArray, time as String, id as String, price as String) as Void {
         var w = dc.getWidth();
-        var h = dc.getHeight();
-        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
-        dc.clear();
-        if (m == null) {
-            dc.setColor(0x808080, Graphics.COLOR_TRANSPARENT);
-            if (time != null) {
-                dc.drawText(w / 2, h / 2 - dc.getFontHeight(Graphics.FONT_MEDIUM), Graphics.FONT_MEDIUM, time,
-                    Graphics.TEXT_JUSTIFY_CENTER);
-            }
-            dc.drawText(w / 2, h / 2 + 4, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
-            return;
-        }
         var size = sizeOf(m);
-        var cx = w / 2;
-        var center = Graphics.TEXT_JUSTIFY_CENTER;
-        var small = Graphics.FONT_XTINY;
-        var big = Graphics.FONT_MEDIUM;
-        var hSmall = dc.getFontHeight(small);
-        var hId = dc.getFontHeight(Graphics.FONT_SMALL);
-        var hTime = time != null ? dc.getFontHeight(big) : 0;
-        var round = System.getDeviceSettings().screenShape == System.SCREEN_SHAPE_ROUND;
-        var noteW = dc.getTextWidthInPixels(note, small) + 8;
-        var titleW = dc.getTextWidthInPixels(title, small) + 8;
-        // The whole stack centred; the code as large as lets the title and
-        // the note fit across the round screen (a 2-module quiet zone:
-        // phones read it, and the code can be larger).
-        var unit = (w * 46 / 100) / (size + QUIET * 2);
-        var side = 0;
-        var y0 = 0;
-        while (true) {
-            side = (size + QUIET * 2) * unit;
-            y0 = (h - (hTime + hSmall + 4 + side + 4 + hId + hSmall)) / 2;
-            var titleTop = y0 + hTime;
-            var noteBottom = titleTop + hSmall + 4 + side + 4 + hId + hSmall * 4 / 5;
-            if (unit <= 2 || !round
-                    || (chord(w, h, noteBottom) >= noteW && chord(w, h, titleTop) >= titleW)) {
-                break;
-            }
-            unit--;
-        }
-        var y = y0;
-        if (time != null) {
-            dc.setColor(0xE6E6E6, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(cx, y, big, time, center);
-        }
-        y += hTime;
-        dc.setColor(accent, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, small, title, center);
-        y += hSmall + 4;
-        draw(dc, m, cx - side / 2 + QUIET * unit, y + QUIET * unit, unit);
-        y += side + 4;
-        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, Graphics.FONT_SMALL, id, center);
-        y += hId;
-        dc.setColor(0xBBBBBB, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(cx, y, small, note, center);
+        var unit = unitFor(w, size);
+        var gap = (w - size * unit) / 2;
+        dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_WHITE);
+        dc.clear();
+        draw(dc, m, gap, gap, unit);
+        // The texts take what the code leaves, in 76ths of it.
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_TRANSPARENT);
+        drawLine(dc, gap - gap * 14 / 76, font(gap * 30 / 76, Graphics.FONT_SMALL), time);
+        var small = font(gap * 20 / 76, Graphics.FONT_TINY);
+        drawLine(dc, w - gap + gap * 30 / 76, small, id);
+        drawLine(dc, w - gap + gap * 57 / 76, small, price);
     }
 
-    //! The width of a round w x h screen at row y.
-    function chord(w as Number, h as Number, y as Number) as Number {
-        var r = w / 2.0f;
-        var d = y - h / 2.0f;
-        return d * d >= r * r ? 0 : (2 * Math.sqrt(r * r - d * d)).toNumber();
+    //! The unlock screen in always-on on AMOLED: no code, only the time and
+    //! the title, dim on black.
+    function drawDimmed(dc as Graphics.Dc, time as String, title as String) as Void {
+        var x = dc.getWidth() / 2;
+        var y = dc.getHeight() / 2;
+        dc.setColor(Graphics.COLOR_BLACK, Graphics.COLOR_BLACK);
+        dc.clear();
+        dc.setColor(0x808080, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(x, y - dc.getFontHeight(Graphics.FONT_MEDIUM), Graphics.FONT_MEDIUM, time,
+            Graphics.TEXT_JUSTIFY_CENTER);
+        dc.drawText(x, y + 4, Graphics.FONT_XTINY, title, Graphics.TEXT_JUSTIFY_CENTER);
+    }
+
+    //! The largest module, in pixels, of a code of size modules on a round
+    //! screen w wide: the code's corners stay QUIET modules off the edge.
+    function unitFor(w as Number, size as Number) as Number {
+        return (w / 2.0f / (size * 0.7071f + QUIET)).toNumber();
+    }
+
+    //! A bold font with digits this many pixels high (0.608 of a Roboto
+    //! line), or the fallback on a watch without vector fonts.
+    function font(digits as Number, fallback as Graphics.FontType) as Graphics.FontType {
+        if (Graphics has :getVectorFont) {
+            var f = Graphics.getVectorFont({
+                :face => ["RobotoCondensedBold", "RobotoBold", "BionicBold"] as Array<String>,
+                :size => Math.round(digits / 0.608f).toNumber()
+            });
+            if (f != null) {
+                return f;
+            }
+        }
+        return fallback;
+    }
+
+    //! A centred line of text by its baseline.
+    function drawLine(dc as Graphics.Dc, y as Number, f as Graphics.FontType, text as String) as Void {
+        dc.drawText(dc.getWidth() / 2, y - Graphics.getFontAscent(f), f, text, Graphics.TEXT_JUSTIFY_CENTER);
     }
 
     const QUIET = 2;
